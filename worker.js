@@ -117,7 +117,7 @@ function buildChecklist(lines) {
    trusted until engine.verifyClaims has checked it against the document. */
 
 
-var MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
+var MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.5-flash'];
 var ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
 var LANGS = {
@@ -164,35 +164,54 @@ function parseJson(text) {
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
 /* Free-tier capacity comes and goes, so a busy model is retried on the next one
-   rather than shown to the reader as a failure. */
-async function callModel(apiKey, prompt) {
+   rather than shown to the reader as a failure. Every call runs against a
+   budget, so a reader never waits on a model that is not answering. */
+var BUDGET_MS = 40000;
+var HINGLISH_MS = 16000;
+
+async function callModel(apiKey, prompt, budgetMs) {
+  var deadline = Date.now() + (budgetMs || BUDGET_MS);
   var lastErr = null;
   for (var m = 0; m < MODELS.length; m += 1) {
     for (var attempt = 0; attempt < 2; attempt += 1) {
+      var left = deadline - Date.now();
+      if (left < 4000) { throw lastErr || new Error('model timeout'); }
       try {
-        return await callOnce(apiKey, MODELS[m], prompt);
+        return await callOnce(apiKey, MODELS[m], prompt, Math.min(left, 30000));
       } catch (e) {
         lastErr = e;
-        var busy = /http (429|500|503)/.test(String(e.message));
+        var busy = /http (429|500|503)|timeout|abort/i.test(String(e.message));
         if (!busy) { throw e; }
-        await sleep(600 + attempt * 900);
+        if (deadline - Date.now() < 5000) { throw lastErr; }
+        await sleep(400);
       }
     }
   }
   throw lastErr || new Error('model unavailable');
 }
 
-async function callOnce(apiKey, modelName, prompt) {
-  var r = await fetch(ENDPOINT + modelName + ':generateContent?key=' + encodeURIComponent(apiKey), {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
-    })
-  });
-  var body = await r.text();
-  if (!r.ok) { throw new Error('model http ' + r.status + ': ' + body.slice(0, 200)); }
+async function callOnce(apiKey, modelName, prompt, timeoutMs) {
+  var ctl = new AbortController();
+  var timer = setTimeout(function () { ctl.abort(); }, timeoutMs || 30000);
+  var body;
+  try {
+    var r = await fetch(ENDPOINT + modelName + ':generateContent?key=' + encodeURIComponent(apiKey), {
+      method: 'POST',
+      signal: ctl.signal,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+      })
+    });
+    body = await r.text();
+    if (!r.ok) { throw new Error('model http ' + r.status + ': ' + body.slice(0, 200)); }
+  } catch (e) {
+    if (ctl.signal.aborted) { throw new Error('model timeout after ' + Math.round((timeoutMs || 30000) / 1000) + 's'); }
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
   var d = JSON.parse(body);
   var parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
   return parts.map(function (p) { return p.text || ''; }).join('');
@@ -395,11 +414,33 @@ const PAGE = `<!doctype html>
   document.getElementById('explain').onclick = function () {
     var text = doc.value.trim();
     if (!text) { status.textContent = 'Paste a document first.'; return; }
+    var btn = document.getElementById('explain');
+    var started = Date.now();
+    var ctl = new AbortController();
+    var to = setTimeout(function () { ctl.abort(); }, 55000);
+    btn.disabled = true;
     status.textContent = 'Reading...';
-    fetch('/api/explain', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: text, lang: document.getElementById('lang').value }) })
+    function failed(msg) {
+      status.innerHTML = esc(msg) + ' <button type="button" id="retry">Try again</button>';
+      var rb = document.getElementById('retry');
+      if (rb) { rb.onclick = function () { document.getElementById('explain').onclick(); }; }
+    }
+    fetch('/api/explain', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: text, lang: document.getElementById('lang').value }) })
       .then(function (r) { return r.json(); })
-      .then(function (r) { render(r); status.textContent = r.error ? '' : 'Read ' + r.lines + ' lines.'; })
-      .catch(function (e) { status.textContent = 'Request failed: ' + e.message; });
+      .then(function (r) {
+        clearTimeout(to);
+        btn.disabled = false;
+        if (r.error) { failed(r.error); return; }
+        render(r);
+        var took = Math.max(1, Math.round((Date.now() - started) / 1000));
+        status.textContent = (r.note ? r.note + ' ' : '') + 'Read ' + r.lines + ' lines in ' + took + 's.';
+      })
+      .catch(function (e) {
+        clearTimeout(to);
+        btn.disabled = false;
+        var aborted = ctl.signal.aborted || /abort/i.test(String(e && (e.name || e.message)));
+        failed(aborted ? 'That took longer than a minute, so it was stopped. Nothing is shown rather than something unchecked.' : 'Request failed: ' + (e && e.message ? e.message : 'unknown'));
+      });
   };
 
   document.getElementById('ask').onclick = function () {
@@ -432,9 +473,36 @@ async function explain(body, env) {
   const lines = indexLines(text);
   const facts = extractFacts(text);
   if (!env.GEMINI_API_KEY) return { error: 'The model key is not set on this deployment.' };
-  const raw = await callModel(env.GEMINI_API_KEY, promptFor('explain', text, lang));
-  const parsed = parseJson(raw);
-  if (!parsed) return { error: 'The model did not return usable JSON. Nothing is shown rather than something unchecked.' };
+  const started = Date.now();
+  let usedLang = lang;
+  let note = '';
+  let parsed = null;
+
+  /* Hinglish gets a short leash: if it is slow, the reader gets Hindi and is
+     told so, rather than being left on a spinner. */
+  if (lang === 'hinglish') {
+    try {
+      const rawHi = await callModel(env.GEMINI_API_KEY, promptFor('explain', text, 'hinglish'), HINGLISH_MS);
+      parsed = parseJson(rawHi);
+    } catch (e) { parsed = null; }
+    if (!parsed) {
+      usedLang = 'hi';
+      note = 'The Hinglish version was slow, so these sentences are in Hindi.';
+    }
+  }
+
+  if (!parsed) {
+    const left = BUDGET_MS - (Date.now() - started);
+    if (left < 6000) return { error: 'The model took too long to answer, so nothing is shown rather than something unchecked.', retry: true };
+    try {
+      const raw = await callModel(env.GEMINI_API_KEY, promptFor('explain', text, usedLang), left);
+      parsed = parseJson(raw);
+    } catch (e) {
+      return { error: 'The model did not answer in time, so nothing is shown rather than something unchecked.', retry: true, detail: String(e.message).slice(0, 120) };
+    }
+  }
+  if (!parsed) return { error: 'The model did not return usable JSON, so nothing is shown rather than something unchecked.', retry: true };
+
   const sections = {};
   let withheld = 0;
   ['summary', 'obligations', 'deadlines', 'consequences', 'checklist'].forEach(function (k) {
@@ -442,7 +510,9 @@ async function explain(body, env) {
     sections[k] = v.kept;
     withheld += v.dropped.length;
   });
-  return { mode: 'model', lang: lang, lines: lines.length, facts: facts, checklist: buildChecklist(lines), sections: sections, withheld: withheld };
+  const out = { mode: 'model', lang: usedLang, lines: lines.length, facts: facts, checklist: buildChecklist(lines), sections: sections, withheld: withheld, took_ms: Date.now() - started };
+  if (note) { out.note = note; out.fallback_from = 'hinglish'; }
+  return out;
 }
 
 async function ask(body, env) {
@@ -451,7 +521,7 @@ async function ask(body, env) {
   if (!q) return { error: 'Ask a question first.' };
   if (!env.GEMINI_API_KEY) return { error: 'The model key is not set on this deployment.' };
   const lines = indexLines(text);
-  const raw = await callModel(env.GEMINI_API_KEY, promptFor('ask', text, String(body.lang || 'en'), q));
+  const raw = await callModel(env.GEMINI_API_KEY, promptFor('ask', text, String(body.lang || 'en'), q), BUDGET_MS);
   const parsed = parseJson(raw);
   if (!parsed) return { error: 'The model did not return usable JSON.' };
   const v = verifyClaims(lines, parsed.answer || [], text);
