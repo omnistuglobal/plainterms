@@ -117,7 +117,7 @@ function buildChecklist(lines) {
    trusted until engine.verifyClaims has checked it against the document. */
 
 
-var MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'];
+var MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 var ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
 var LANGS = {
