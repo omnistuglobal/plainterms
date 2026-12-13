@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlainTerms - an official document in your words</title>
+<style>
+  :root{--ink:#15202b;--muted:#5b6b7c;--line:#dfe6ee;--bg:#f5f7fa;--card:#fff;--accent:#1f4bd8;--warn:#b54708;--warnbg:#fffaeb}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{padding:26px 30px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+  h1{margin:0;font-size:25px;letter-spacing:-.02em}
+  .sub{margin:7px 0 0;color:var(--muted);max-width:75ch}
+  main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;padding:20px 30px 36px;max-width:1400px}
+  @media (max-width:940px){main{grid-template-columns:1fr;padding:14px 14px 26px}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  textarea{width:100%;min-height:240px;border:1px solid var(--line);border-radius:10px;padding:12px;font:14.5px/1.55 inherit;background:#fcfdfe}
+  select,button{font:inherit}
+  select{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fff}
+  button{border:0;border-radius:10px;padding:11px 16px;font-weight:600;cursor:pointer}
+  .primary{background:var(--accent);color:#fff}
+  .ghost{background:#eef2f7;color:#31435a}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .sec{border-top:1px solid var(--line);padding:12px 0}
+  .sec:first-child{border-top:0}
+  .sec h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .claim{margin:0 0 10px}
+  .quote{margin:6px 0 0;padding:7px 10px;border-left:3px solid #c6d4e6;background:#f6f9fc;border-radius:0 6px 6px 0;
+    font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#2a3b50;white-space:pre-wrap}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:1px 7px;border-radius:99px;background:#eef2f7;color:#41556d;margin-right:6px}
+  .withheld{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+  .facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+  .fact{background:#eef2f7;border-radius:99px;padding:3px 9px;font-size:13px;color:#31435a}
+  .chat{margin-top:14px;display:flex;gap:8px}
+  .chat input{flex:1;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}
+  .empty{color:var(--muted)}
+  footer{padding:0 30px 30px;color:var(--muted);font-size:13.5px;max-width:1000px}
+</style>
+</head>
+<body>
+<header>
+  <h1>PlainTerms</h1>
+  <p class="sub">Paste an official document: a rent agreement, a bank letter, a government notice, a hospital discharge paper. You get what it says in plain words, in the language you pick, and every sentence shows the line of the document it came from. If the document does not say something, the page says so instead of guessing.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>The document</h2>
+    <textarea id="doc" placeholder="Paste the document text here."></textarea>
+    <div class="row">
+      <label class="ghost" style="border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;background:#eef2f7;color:#31435a">
+        Read a photo of it
+        <input type="file" id="photo" accept="image/*" style="display:none">
+      </label>
+      <select id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="hi">हिंदी</option>
+        <option value="hinglish">Hinglish</option>
+      </select>
+      <button class="primary" id="explain">Explain it</button>
+      <button class="ghost" id="sample">Load a sample notice</button>
+    </div>
+    <p class="sub" id="status" style="font-size:13.5px"></p>
+  </section>
+  <section class="card">
+    <h2>What it says</h2>
+    <div id="out"><p class="empty">Nothing read yet. Paste a document and press Explain it.</p></div>
+    <div class="chat" id="chatwrap" hidden>
+      <input id="q" placeholder="Ask something about this document">
+      <button class="ghost" id="ask">Ask</button>
+    </div>
+  </section>
+</main>
+<footer>
+  <p><strong>How it decides:</strong> a model writes the plain-language sentences, and then every sentence is checked against the document: the quoted line must appear in the document character for character, and any number in the sentence must already exist in the document. Sentences that fail the check are thrown away and the page tells you how many.</p>
+  <p><strong>What it is not:</strong> legal or medical advice. It reads one document and nothing else.</p>
+</footer>
+<script>
+(function () {
+  var doc = document.getElementById('doc');
+  var out = document.getElementById('out');
+  var status = document.getElementById('status');
+  var chatwrap = document.getElementById('chatwrap');
+  var TITLES = { summary: 'In short', obligations: 'What you must do', deadlines: 'Dates and time limits', consequences: 'If you do nothing', checklist: 'Next steps' };
+
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  function renderClaims(list) {
+    if (!list || !list.length) { return '<p class="empty">Nothing in the document supports a sentence here.</p>'; }
+    return list.map(function (c) {
+      return '<p class="claim">' + esc(c.text) + '<span class="quote"><span class="tag">' + esc(c.line) + '</span>' + esc(c.quote) + '</span></p>';
+    }).join('');
+  }
+
+  function render(r) {
+    if (r.error) { out.innerHTML = '<p class="empty">' + esc(r.error) + '</p>'; return; }
+    var html = '';
+    if (r.withheld) {
+      html += '<p class="withheld">' + r.withheld + ' sentence(s) were written and then thrown away, because the quoted line was not found in the document or a number in them was not in it. They are not shown.</p>';
+    }
+    if (r.facts && r.facts.length) {
+      html += '<div class="sec"><h3>Found in the document</h3><div class="facts">' +
+        r.facts.map(function (f) { return '<span class="fact">' + esc(f.kind) + ': ' + esc(f.value) + '</span>'; }).join('') +
+        '</div></div>';
+    }
+    var s = r.sections || {};
+    Object.keys(TITLES).forEach(function (k) {
+      if (s[k] && s[k].length) { html += '<div class="sec"><h3>' + TITLES[k] + '</h3>' + renderClaims(s[k]) + '</div>'; }
+    });
+    if (!html && r.checklist) {
+      html += '<div class="sec"><h3>Lines that ask something of you</h3>' +
+        r.checklist.map(function (c) { return '<p class="claim"><span class="tag">' + esc(c.line) + '</span>' + esc(c.text) + '</p>'; }).join('') + '</div>';
+    }
+    out.innerHTML = html;
+    chatwrap.hidden = false;
+    if (r.note) { status.textContent = r.note; }
+  }
+
+  document.getElementById('photo').onchange = function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) { return; }
+    if (f.size > 3500000) { status.textContent = 'That photo is over 3.5 MB. Take a smaller one or paste the text.'; return; }
+    status.textContent = 'Reading the photo...';
+    var fr = new FileReader();
+    fr.onload = function () {
+      fetch('/api/transcribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ image: fr.result, mimeType: f.type }) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (r.error) { status.textContent = r.error; return; }
+          doc.value = r.text;
+          status.innerHTML = '<strong>Check this text against the paper.</strong> ' + esc(r.note) +
+            (r.unreadable_count ? ' ' + r.unreadable_count + ' word(s) were unreadable and are marked [unreadable].' : '') +
+            ' Then press Explain it.';
+        })
+        .catch(function (e) { status.textContent = 'Photo read failed: ' + e.message; });
+    };
+    fr.readAsDataURL(f);
+  };
+
+  document.getElementById('sample').onclick = function () {
+    fetch('./data/sample-rent-notice.txt').then(function (r) { return r.text(); }).then(function (t) { doc.value = t; status.textContent = 'Sample loaded: ' + t.length + ' characters.'; });
+  };
+
+  document.getElementById('explain').onclick = function () {
+    var text = doc.value.trim();
+    if (!text) { status.textContent = 'Paste a document first.'; return; }
+    status.textContent = 'Reading...';
+    fetch('/api/explain', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: text, lang: document.getElementById('lang').value }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { render(r); status.textContent = r.error ? '' : 'Read ' + r.lines + ' lines.'; })
+      .catch(function (e) { status.textContent = 'Request failed: ' + e.message; });
+  };
+
+  document.getElementById('ask').onclick = function () {
+    var q = document.getElementById('q').value.trim();
+    if (!q) { return; }
+    status.textContent = 'Asking...';
+    fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: doc.value, question: q, lang: document.getElementById('lang').value }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        var html = '<div class="sec"><h3>Answer</h3>' + renderClaims(r.answer) + '</div>';
+        out.insertAdjacentHTML('afterbegin', html);
+        status.textContent = r.withheld ? (r.withheld + ' sentence(s) withheld by the check.') : '';
+      })
+      .catch(function (e) { status.textContent = 'Request failed: ' + e.message; });
+  };
+})();
+</script>
+</body>
+</html>
