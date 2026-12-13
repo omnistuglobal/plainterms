@@ -6,7 +6,7 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test test/*.test.js",
+    "test": "npm run build && node --test test/*.test.js",
     "corpus": "node eval/gen.js",
     "train": "node tools/train.js",
     "eval": "node tools/eval.js",

@@ -51,14 +51,14 @@ Screenshots: `docs/shots/rent-notice.png`, `docs/shots/bank-letter.png`. Example
 Verified today, by running it: the classifier and its evaluation; the checklist and date arithmetic; the ICS file (2 events, correct dates, lines folded under 75 characters); the 21 tests; the page rendering both samples end to end through the bundled Worker; `?demo=1` and `?demo=bank` for a reviewer.
 
 **Not verified:**
-- **The Gemini prose path.** There is no key in this environment, so `/api/explain` has never returned real sentences here. The prompt, the gate and the fallbacks are the same code that ran on the Edvinci submission, but this build's model path is untested.
+- **The Gemini prose path against the real API.** There is no key in this environment, so the model has never actually been called here. The path after the call is now proven with a stubbed response (`test/worker.test.js`): a grounded sentence is kept with its line reference, an invented number and an invented sentence are both withheld. What is untested is the call itself and the prompt's behaviour against a live model.
 - **Read-aloud audio.** It is wired to the browser's speech synthesis and its no-voice fallback is written, but headless Chrome has no voices, so nobody has heard it.
 - **Deployment.** No Cloudflare credential here, so there is no live URL.
 
 ## What is still missing before submission
 
 - **A deployment and a key** — the only two things that need his account. `npm run build && npx wrangler deploy` with `GEMINI_API_KEY` set as a secret.
-- **A real-document check.** The 91.8% is on documents I wrote. That is the biggest weakness in this submission and it is stated as such, not buried.
+- **A real-document check worth the name.** A first spot check is done: two genuinely public Indian documents fetched today, an RBI notification and a PIB press release (`eval/real/`, URLs recorded in `eval/real/index.json`). Both are labelled government, both were classified government, margins 0.57 and 0.83. **Two documents prove nothing** — it is a smoke test that the classifier survives real-world text at all, not a measurement. A real check needs rent agreements, bank letters and discharge summaries from outside this repository, which I do not have and will not invent.
 - A demo video, and a final read of the Devpost form fields.
 
 ## Honest limits

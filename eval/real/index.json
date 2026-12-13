@@ -1,0 +1,14 @@
+[
+ {
+  "id": "rbi-notification",
+  "class": "govt",
+  "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12000",
+  "chars": 8749
+ },
+ {
+  "id": "pib-release",
+  "class": "govt",
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2000000",
+  "chars": 4406
+ }
+]
