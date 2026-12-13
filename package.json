@@ -5,7 +5,7 @@
   "description": "An official document in plain words, every sentence traced to its line",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node tools/serve.js",
     "test": "npm run build && node --test test/*.test.js",
     "corpus": "node eval/gen.js",
     "train": "node tools/train.js",

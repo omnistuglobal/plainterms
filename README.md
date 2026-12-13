@@ -33,9 +33,16 @@ A sentence the model writes about a fact the document does not contain cannot su
 ## Run it
 
 ```
-node src/server.js                 # http://localhost:8080, needs GEMINI_API_KEY for the model
-node --test test/*.test.js         # 8 tests, no dependencies
+npm start                          # builds the Worker and serves it on :8080
+npm test                           # builds, then 25 tests
+npm run eval                       # classifier evaluation -> eval/report.json
+npm run corpus                     # regenerate the document corpus
 ```
+
+Open `http://localhost:8080/?demo=1` to see a rent notice read end to end, or
+`?demo=bank` for a bank letter with a stated deadline and a computed one.
+`GEMINI_API_KEY` is optional: without it everything except the plain-language
+prose still works.
 
 With no `GEMINI_API_KEY` set, the server still runs and returns only what can be read straight off the document (facts and the lines that ask something of the reader), and says so.
 
@@ -47,7 +54,9 @@ Zero npm packages. Node 20+.
 
 - `src/engine.js` - line indexing, fact extraction, the quote gate, the checklist. Pure functions, no network.
 - `src/model.js` - the only model call. Gemini free tier, JSON output, retries across models when the free tier is busy. No OpenAI anywhere.
-- `src/server.js` - static files plus `POST /api/explain` and `POST /api/ask`.
+- `src/classify.js`, `src/lexicon.js` - the document-type classifier and its measured evaluation.
+- `src/checklist.js` - obligations, due dates computed from the document, .ics and printable export.
+- `tools/serve.js` - builds the Worker with esbuild and serves that same bundle locally.
 - `index.html` - the page. Every claim renders with its `L` number and the quoted line.
 - `data/sample-rent-notice.txt` - the sample document the page loads.
 
