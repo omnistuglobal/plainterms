@@ -105,4 +105,4 @@ function buildChecklist(lines) {
   return out.slice(0, 12);
 }
 
-module.exports = { toLines: toLines, indexLines: indexLines, extractFacts: extractFacts, lineForQuote: lineForQuote, verifyClaims: verifyClaims, buildChecklist: buildChecklist };
+export { toLines, indexLines, extractFacts, lineForQuote, verifyClaims, buildChecklist };

@@ -6,8 +6,18 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "corpus": "node eval/gen.js",
+    "train": "node tools/train.js",
+    "eval": "node tools/eval.js",
+    "build": "esbuild worker.js --bundle --format=esm --loader:.html=text --outfile=dist/worker.js"
   },
-  "engines": { "node": ">=20" },
-  "license": "Apache-2.0"
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "type": "module"
 }

@@ -1,7 +1,6 @@
-'use strict';
-var test = require('node:test');
-var assert = require('node:assert');
-var e = require('../src/engine.js');
+import test from 'node:test';
+import assert from 'node:assert';
+import * as e from '../src/engine.js';
 
 var DOC = [
   'NOTICE TO TENANT',

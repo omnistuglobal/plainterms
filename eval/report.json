@@ -1,0 +1,461 @@
+{
+  "generated_at": "2026-12-13T12:03:28.266Z",
+  "corpus": {
+    "documents": 184,
+    "templates": 46,
+    "by_class": {
+      "rent": 40,
+      "bank": 40,
+      "govt": 40,
+      "hospital": 40,
+      "other": 24
+    },
+    "provenance": "synthetic: 46 hand-written templates, 4 slot-filled variants each, generated deterministically by eval/gen.js"
+  },
+  "split": {
+    "method": "grouped by template",
+    "folds": 5
+  },
+  "systems": {
+    "shipped": {
+      "description": "weighted phrases + structural signals, with abstention",
+      "raw": {
+        "total": 184,
+        "correct": 169,
+        "accuracy": 0.9184782608695652,
+        "answered": 184,
+        "coverage": 1,
+        "accuracyOnAnswered": 0.9184782608695652,
+        "macroF1": 0.9074993772463614,
+        "perClass": {
+          "rent": {
+            "precision": 1,
+            "recall": 0.9,
+            "f1": 0.9473684210526316,
+            "support": 40
+          },
+          "bank": {
+            "precision": 0.851063829787234,
+            "recall": 1,
+            "f1": 0.9195402298850576,
+            "support": 40
+          },
+          "govt": {
+            "precision": 0.8222222222222222,
+            "recall": 0.925,
+            "f1": 0.8705882352941177,
+            "support": 40
+          },
+          "hospital": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 40
+          },
+          "other": {
+            "precision": 1,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "support": 24
+          }
+        },
+        "confusion": {
+          "rent": {
+            "rent": 36,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 0,
+            "other": 0
+          },
+          "bank": {
+            "rent": 4,
+            "bank": 40,
+            "govt": 3,
+            "hospital": 0,
+            "other": 0
+          },
+          "govt": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 37,
+            "hospital": 0,
+            "other": 8
+          },
+          "hospital": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 40,
+            "other": 0
+          },
+          "other": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 0,
+            "other": 16
+          },
+          "unsure": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 0,
+            "other": 0
+          }
+        }
+      },
+      "with_abstention": {
+        "total": 184,
+        "correct": 156,
+        "accuracy": 0.8478260869565217,
+        "answered": 156,
+        "coverage": 0.8478260869565217,
+        "accuracyOnAnswered": 1,
+        "macroF1": 0.888888888888889,
+        "perClass": {
+          "rent": {
+            "precision": 1,
+            "recall": 0.8,
+            "f1": 0.888888888888889,
+            "support": 40
+          },
+          "bank": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 40
+          },
+          "govt": {
+            "precision": 1,
+            "recall": 0.8,
+            "f1": 0.888888888888889,
+            "support": 40
+          },
+          "hospital": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 40
+          },
+          "other": {
+            "precision": 1,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 24
+          }
+        },
+        "confusion": {
+          "rent": {
+            "rent": 32,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 0,
+            "other": 0
+          },
+          "bank": {
+            "rent": 0,
+            "bank": 40,
+            "govt": 0,
+            "hospital": 0,
+            "other": 0
+          },
+          "govt": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 32,
+            "hospital": 0,
+            "other": 0
+          },
+          "hospital": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 40,
+            "other": 0
+          },
+          "other": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 0,
+            "other": 12
+          },
+          "unsure": {
+            "rent": 8,
+            "bank": 0,
+            "govt": 8,
+            "hospital": 0,
+            "other": 12
+          }
+        }
+      }
+    },
+    "baseline": {
+      "description": "flat keyword counts, no signals, never abstains",
+      "result": {
+        "total": 184,
+        "correct": 169,
+        "accuracy": 0.9184782608695652,
+        "answered": 184,
+        "coverage": 1,
+        "accuracyOnAnswered": 0.9184782608695652,
+        "macroF1": 0.9074993772463614,
+        "perClass": {
+          "rent": {
+            "precision": 1,
+            "recall": 0.9,
+            "f1": 0.9473684210526316,
+            "support": 40
+          },
+          "bank": {
+            "precision": 0.851063829787234,
+            "recall": 1,
+            "f1": 0.9195402298850576,
+            "support": 40
+          },
+          "govt": {
+            "precision": 0.8222222222222222,
+            "recall": 0.925,
+            "f1": 0.8705882352941177,
+            "support": 40
+          },
+          "hospital": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 40
+          },
+          "other": {
+            "precision": 1,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "support": 24
+          }
+        },
+        "confusion": {
+          "rent": {
+            "rent": 36,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 0,
+            "other": 0
+          },
+          "bank": {
+            "rent": 4,
+            "bank": 40,
+            "govt": 3,
+            "hospital": 0,
+            "other": 0
+          },
+          "govt": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 37,
+            "hospital": 0,
+            "other": 8
+          },
+          "hospital": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 40,
+            "other": 0
+          },
+          "other": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 0,
+            "other": 16
+          },
+          "unsure": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 0,
+            "other": 0
+          }
+        }
+      }
+    },
+    "trained_model": {
+      "description": "multinomial logistic regression, retrained in every fold, never abstains",
+      "result": {
+        "total": 184,
+        "correct": 162,
+        "accuracy": 0.8804347826086957,
+        "answered": 184,
+        "coverage": 1,
+        "accuracyOnAnswered": 0.8804347826086957,
+        "macroF1": 0.867632721694747,
+        "perClass": {
+          "rent": {
+            "precision": 0.8372093023255814,
+            "recall": 0.9,
+            "f1": 0.8674698795180723,
+            "support": 40
+          },
+          "bank": {
+            "precision": 0.8478260869565217,
+            "recall": 0.975,
+            "f1": 0.9069767441860466,
+            "support": 40
+          },
+          "govt": {
+            "precision": 0.8888888888888888,
+            "recall": 0.8,
+            "f1": 0.8421052631578948,
+            "support": 40
+          },
+          "hospital": {
+            "precision": 0.9090909090909091,
+            "recall": 1,
+            "f1": 0.9523809523809523,
+            "support": 40
+          },
+          "other": {
+            "precision": 1,
+            "recall": 0.625,
+            "f1": 0.7692307692307693,
+            "support": 24
+          }
+        },
+        "confusion": {
+          "rent": {
+            "rent": 36,
+            "bank": 1,
+            "govt": 5,
+            "hospital": 0,
+            "other": 1
+          },
+          "bank": {
+            "rent": 0,
+            "bank": 39,
+            "govt": 3,
+            "hospital": 0,
+            "other": 4
+          },
+          "govt": {
+            "rent": 4,
+            "bank": 0,
+            "govt": 32,
+            "hospital": 0,
+            "other": 0
+          },
+          "hospital": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 40,
+            "other": 4
+          },
+          "other": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 0,
+            "other": 15
+          },
+          "unsure": {
+            "rent": 0,
+            "bank": 0,
+            "govt": 0,
+            "hospital": 0,
+            "other": 0
+          }
+        }
+      }
+    }
+  },
+  "abstention_sweep": [
+    {
+      "minScore": 3,
+      "minMargin": 0.25,
+      "coverage": 0.9347826086956522,
+      "accuracyOnAnswered": 0.9534883720930233,
+      "accuracy": 0.8913043478260869
+    },
+    {
+      "minScore": 3,
+      "minMargin": 0.3,
+      "coverage": 0.9347826086956522,
+      "accuracyOnAnswered": 0.9534883720930233,
+      "accuracy": 0.8913043478260869
+    },
+    {
+      "minScore": 3,
+      "minMargin": 0.4,
+      "coverage": 0.8478260869565217,
+      "accuracyOnAnswered": 1,
+      "accuracy": 0.8478260869565217
+    },
+    {
+      "minScore": 3,
+      "minMargin": 0.5,
+      "coverage": 0.8478260869565217,
+      "accuracyOnAnswered": 1,
+      "accuracy": 0.8478260869565217
+    },
+    {
+      "minScore": 5,
+      "minMargin": 0.25,
+      "coverage": 0.8478260869565217,
+      "accuracyOnAnswered": 0.9487179487179487,
+      "accuracy": 0.8043478260869565
+    },
+    {
+      "minScore": 5,
+      "minMargin": 0.3,
+      "coverage": 0.8478260869565217,
+      "accuracyOnAnswered": 0.9487179487179487,
+      "accuracy": 0.8043478260869565
+    },
+    {
+      "minScore": 5,
+      "minMargin": 0.4,
+      "coverage": 0.782608695652174,
+      "accuracyOnAnswered": 1,
+      "accuracy": 0.782608695652174
+    },
+    {
+      "minScore": 5,
+      "minMargin": 0.5,
+      "coverage": 0.782608695652174,
+      "accuracyOnAnswered": 1,
+      "accuracy": 0.782608695652174
+    },
+    {
+      "minScore": 8,
+      "minMargin": 0.25,
+      "coverage": 0.717391304347826,
+      "accuracyOnAnswered": 1,
+      "accuracy": 0.717391304347826
+    },
+    {
+      "minScore": 8,
+      "minMargin": 0.3,
+      "coverage": 0.717391304347826,
+      "accuracyOnAnswered": 1,
+      "accuracy": 0.717391304347826
+    },
+    {
+      "minScore": 8,
+      "minMargin": 0.4,
+      "coverage": 0.6956521739130435,
+      "accuracyOnAnswered": 1,
+      "accuracy": 0.6956521739130435
+    },
+    {
+      "minScore": 8,
+      "minMargin": 0.5,
+      "coverage": 0.6956521739130435,
+      "accuracyOnAnswered": 1,
+      "accuracy": 0.6956521739130435
+    }
+  ],
+  "worst_class": "other",
+  "shipped_thresholds": {
+    "minScore": 3,
+    "minMargin": 0.4
+  }
+}

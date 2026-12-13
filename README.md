@@ -2,6 +2,13 @@
 
 An official document in your own words, with every sentence traced back to the line it came from.
 
+> **Legal-aid build (ML Empowerment Build Challenge 4.0).** This branch adds a measured
+> document-type classifier (`src/classify.js`, `node tools/eval.js`), an action checklist
+> with date arithmetic and .ics export (`src/checklist.js`), and a 21-test suite.
+> The measured result and what is still missing are in `docs/submission-ml4.md`.
+> The classifier's evaluation is in `eval/report.json`; the plan and its critique are in
+> `docs/plan.md` and `docs/critique.md`.
+
 Paste a rent agreement, a bank letter, a government notice or a hospital discharge paper. You get:
 
 - what the document is and what it does, in plain language
