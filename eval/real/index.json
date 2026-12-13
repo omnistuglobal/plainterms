@@ -10,5 +10,23 @@
   "class": "govt",
   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2000000",
   "chars": 4406
+ },
+ {
+  "id": "rbi-notification-2",
+  "class": "govt",
+  "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12005",
+  "chars": 17859
+ },
+ {
+  "id": "rbi-notification-3",
+  "class": "govt",
+  "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11990",
+  "chars": 7435
+ },
+ {
+  "id": "pib-release-2",
+  "class": "govt",
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2000005",
+  "chars": 16377
  }
 ]
