@@ -1,0 +1,10 @@
+# Deploy target: the existing PlainTerms Worker in his Cloudflare account, the one
+# currently serving https://plainterms.truthcodeexplorer.workers.dev/.
+#
+# Deploying this branch REPLACES the app that the Edvinci submission points at.
+# That is a decision for him, not for an agent: the standing rule is that
+# Cloudflare is used for Omnistu deploys, and this changes a live submitted entry.
+name = "plainterms"
+main = "dist/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true

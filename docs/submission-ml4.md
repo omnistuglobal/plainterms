@@ -57,7 +57,8 @@ Verified today, by running it: the classifier and its evaluation; the checklist 
 
 ## What is still missing before submission
 
-- **A deployment and a key** — the only two things that need his account. `npm run build && npx wrangler deploy` with `GEMINI_API_KEY` set as a secret.
+- **A deploy of this branch.** Correction to an earlier note in this file: PlainTerms **is** live at https://plainterms.truthcodeexplorer.workers.dev/ — HTTP 200, `/health` reports `model:true`, and the sample rent notice run through `/api/explain` returned 17 gated sentences with 0 withheld and correct line ids. What is not live is *this branch*: the classifier, checklist, .ics export and read-aloud exist only here. `wrangler.toml` targets the existing `plainterms` Worker, so `npx wrangler deploy` would **replace the app the Edvinci submission points at**. That is his call, not an agent's.
+- **Pushing the branch.** It exists only as local commits; the environment has read-only GitHub access and the vault token cannot reach a git client here.
 - **A real-document check worth the name.** A first spot check is done: two genuinely public Indian documents fetched today, an RBI notification and a PIB press release (`eval/real/`, URLs recorded in `eval/real/index.json`). Both are labelled government, both were classified government, margins 0.57 and 0.83. **Two documents prove nothing** — it is a smoke test that the classifier survives real-world text at all, not a measurement. A real check needs rent agreements, bank letters and discharge summaries from outside this repository, which I do not have and will not invent.
 - A demo video, and a final read of the Devpost form fields.
 
