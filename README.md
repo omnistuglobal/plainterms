@@ -2,6 +2,9 @@
 
 An official document in your own words, with every sentence traced back to the line it came from.
 
+> **Live: https://plainterms-legal.pages.dev** — the legal-aid build, running with no model key
+> so the deterministic half is visible. `?demo=1` and `?demo=bank` load worked examples.
+>
 > **Legal-aid build (ML Empowerment Build Challenge 4.0).** This branch adds a measured
 > document-type classifier (`src/classify.js`, `node tools/eval.js`), an action checklist
 > with date arithmetic and .ics export (`src/checklist.js`), and a 21-test suite.

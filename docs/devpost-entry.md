@@ -33,8 +33,9 @@ PlainTerms for legal aid
 
 ## Project link
 
-- **Live demo:** https://plainterms.truthcodeexplorer.workers.dev/ — live and working (checked today). It is the Edvinci build, so it does **not** yet contain the classifier, checklist or export described above. Deploying this branch to that Worker would replace it.
-- Repository: local branch `legal-aid` on top of `omnistuglobal/plainterms` `build/plainterms`. **Not pushed** — the environment I built in has read-only GitHub access and the vault token cannot reach a git client there.
+- **Live demo:** https://plainterms-legal.pages.dev — this build, live, checked end to end today. It runs with **no model key**, on purpose: the type, checklist, dates and calendar export are deterministic, and the page states that the prose is unavailable rather than pretending. `?demo=bank` and `?demo=1` load worked examples.
+- Older build with the model switched on, and the URL the Edvinci entry points at: https://plainterms.truthcodeexplorer.workers.dev/ (no classifier, checklist or export).
+- Repository: https://github.com/omnistuglobal/plainterms/tree/build/legal-aid (branch `build/legal-aid`, public).
 
 ## Team
 

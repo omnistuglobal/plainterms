@@ -1,6 +1,10 @@
 # PlainTerms for legal aid — ML Empowerment Build Challenge 4.0
 
-Deadline **16 Dec 2026, 13:15 IST**. Solo. Status: **build in progress, not submitted, not published.**
+Deadline **16 Dec 2026, 13:15 IST**. Solo. Status: **live, not submitted.**
+
+**Live: https://plainterms-legal.pages.dev** — open `?demo=bank` for a bank letter with a stated deadline and a computed one, or `?demo=1` for a rent notice.
+
+**The pitch, in one line: it reads the document with no model call and no upload.** The document type, the obligations, the due dates and the calendar file are produced by deterministic code in the browser and in the Worker; nothing is stored, and the page works with the model switched off entirely. That is the deployment a judge will open, and it is deliberately running with no key so the claim is visible rather than asserted. The plain-language prose is the one part that needs a model, and the page says so in those words instead of showing an empty box.
 
 ## What is built and measured today
 
@@ -57,8 +61,8 @@ Verified today, by running it: the classifier and its evaluation; the checklist 
 
 ## What is still missing before submission
 
-- **A deploy of this branch.** Correction to an earlier note in this file: PlainTerms **is** live at https://plainterms.truthcodeexplorer.workers.dev/ — HTTP 200, `/health` reports `model:true`, and the sample rent notice run through `/api/explain` returned 17 gated sentences with 0 withheld and correct line ids. What is not live is *this branch*: the classifier, checklist, .ics export and read-aloud exist only here. `wrangler.toml` targets the existing `plainterms` Worker, so `npx wrangler deploy` would **replace the app the Edvinci submission points at**. That is his call, not an agent's.
-- **Pushing the branch.** It exists only as local commits; the environment has read-only GitHub access and the vault token cannot reach a git client here.
+- **Nothing blocks a submission any more except his yes.** The branch is pushed (`build/legal-aid`) and deployed (`plainterms-legal.pages.dev`). The Edvinci deployment at https://plainterms.truthcodeexplorer.workers.dev/ is untouched and still has the model key; it is the older build without the classifier, checklist or export.
+- A demo video, and the Devpost form fields.
 - **A real-document check worth the name.** A first real-document check is done and it is unflattering, so it is reported in full in `eval/real/README.md`: five genuinely public Indian government documents fetched today, **2 answered correctly, 0 answered wrongly, 3 abstained**. The abstention rate on real fetched pages (60%) is far higher than on the corpus (15%), because a web page carries navigation and footer text that dilutes the evidence, and because a regulator's circular is genuinely both a bank document and a government one. It never answered wrongly, which is the designed failure mode holding. **Five documents of one class prove nothing about the other three**: rent agreements, bank letters and hospital papers remain unmeasured on real paper, because public copies that can be redistributed are hard to find and I will not invent them or lift patient documents.
 - A demo video, and a final read of the Devpost form fields.
 
