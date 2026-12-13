@@ -10,7 +10,7 @@
     "corpus": "node eval/gen.js",
     "train": "node tools/train.js",
     "eval": "node tools/eval.js",
-    "build": "esbuild worker.js --bundle --format=esm --loader:.html=text --outfile=dist/worker.js"
+    "build": "esbuild worker.js --bundle --format=esm --loader:.html=text --loader:.txt=text --outfile=dist/worker.js"
   },
   "engines": {
     "node": ">=20"

@@ -44,7 +44,7 @@ export function findDates(text) {
   return out.filter((d) => !isNaN(d.date.getTime())).sort((a, b) => a.index - b.index);
 }
 
-const CUE = /\b(must|shall|required to|need to|needs to|should|has to|have to|submit|pay|provide|attach|sign|return|complete|apply|renew|inform|notify|carry|produce|appear|clear|settle|vacate|review|report)\b/i;
+const CUE = /\b(must|shall|required to|need to|needs to|should|has to|have to|submit|pay|paid|due|provide|attach|sign|return|complete|apply|renew|inform|notify|carry|produce|appear|clear|settle|vacate|review|report|attracts|require|liable)\b/i;
 
 /* Lines that ask something of the reader, with the document's own words. */
 export function findObligations(text) {
@@ -95,7 +95,21 @@ export function resolveDue(obligationText, docText) {
     if (d) return { due: d, unanchored: false, arithmetic: `on or before ${fmt(d)} as the document states` };
   }
 
+  /* "on or before the 5th of every month" is a real deadline with no single
+     date. It is reported as what it is, monthly, instead of being turned into
+     an invented date. */
+  const monthly = /\b(\d{1,2})(?:st|nd|rd|th)\s+of\s+(?:every|each)\s+month/i.exec(t);
+  if (monthly) {
+    return { due: null, unanchored: true, recurring: `every month, on the ${monthly[1]}${ordinal(monthly[1])}` };
+  }
+
   return { due: null, unanchored: true, reason: 'no due date stated in this line' };
+}
+
+function ordinal(n) {
+  const v = Number(n);
+  if (v % 100 >= 11 && v % 100 <= 13) return 'th';
+  return ['th', 'st', 'nd', 'rd'][v % 10] || 'th';
 }
 
 export function fmt(d) {
@@ -120,7 +134,8 @@ export function buildActionPlan(text, opts = {}) {
       due: r.due ? r.due.toISOString().slice(0, 10) : null,
       dueLabel: r.due ? fmt(r.due) : null,
       unanchored: r.unanchored,
-      arithmetic: r.arithmetic || r.reason || null
+      recurring: r.recurring || null,
+      arithmetic: r.arithmetic || r.recurring || r.reason || null
     };
   });
   const dated = items.filter((i) => i.due).sort((a, b) => (a.due < b.due ? -1 : 1));

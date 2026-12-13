@@ -28,17 +28,38 @@ Per class, never abstaining: rent 0.90 recall, bank 1.00, government 0.93, hospi
 
 Exports: **.ics calendar** (one event per dated item, reminders 7 days and 1 day before, RFC 5545 line folding) and a **printable checklist** for a legal-aid desk.
 
-### 3. Tests
+### 3. The page and the Worker
+
+The Worker was rewritten as one ES module that imports the engine, the classifier, the checklist and the model call, so there is no longer a copy of the engine pasted into the Worker. `npm run build` bundles it (42 KB) and `node tools/serve.js` serves that exact bundle, so what the browser tested locally is what deploys.
+
+The page now shows, on every document:
+
+- the document type, with the words it was read from, or "not sure" and the nearest guess;
+- the action checklist, dated, each row carrying its line reference and the arithmetic;
+- **Download calendar (.ics)** when anything has a date, **Print this checklist**, and **Sunao / read it aloud** (the phone's own voice, nothing uploaded; it says when the phone has no Hindi voice).
+
+All of it works with **no model key at all**: type, facts, checklist, dates and the calendar export are deterministic. The plain-language prose is the only part that needs Gemini, and without a key the page says so instead of showing an empty box.
+
+Screenshots: `docs/shots/rent-notice.png`, `docs/shots/bank-letter.png`. Example calendar: `docs/example-plan.ics`.
+
+### 4. Tests
 
 `node --test test/*.test.js` — **21 tests, 21 pass**: the existing quote gate (8), the classifier (7), the checklist and calendar export (6).
 
-## What is not built yet
+## Verified, and not verified
 
-- **The page does not show any of this yet.** The classifier, the checklist and the export are library code with tests; wiring them into the Worker UI is the next step.
-- **Read-aloud** (Hinglish) is not written.
-- **No deployment.** There is no Cloudflare credential in this environment, so there is no live URL. `npm run build` produces a Worker bundle; `wrangler deploy` needs his account.
-- **No real-document check.** The 91.8% is on documents I wrote. That is the biggest weakness in this submission and it is stated as such, not buried.
-- No screenshots, no demo video.
+Verified today, by running it: the classifier and its evaluation; the checklist and date arithmetic; the ICS file (2 events, correct dates, lines folded under 75 characters); the 21 tests; the page rendering both samples end to end through the bundled Worker; `?demo=1` and `?demo=bank` for a reviewer.
+
+**Not verified:**
+- **The Gemini prose path.** There is no key in this environment, so `/api/explain` has never returned real sentences here. The prompt, the gate and the fallbacks are the same code that ran on the Edvinci submission, but this build's model path is untested.
+- **Read-aloud audio.** It is wired to the browser's speech synthesis and its no-voice fallback is written, but headless Chrome has no voices, so nobody has heard it.
+- **Deployment.** No Cloudflare credential here, so there is no live URL.
+
+## What is still missing before submission
+
+- **A deployment and a key** — the only two things that need his account. `npm run build && npx wrangler deploy` with `GEMINI_API_KEY` set as a secret.
+- **A real-document check.** The 91.8% is on documents I wrote. That is the biggest weakness in this submission and it is stated as such, not buried.
+- A demo video, and a final read of the Devpost form fields.
 
 ## Honest limits
 

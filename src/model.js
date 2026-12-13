@@ -1,9 +1,12 @@
-/* The only place that talks to a model. Gemini, free tier, no OpenAI.
-   It returns claims, each with the exact line it came from; nothing here is
-   trusted until engine.verifyClaims has checked it against the document. */
-'use strict';
+/* The only place that talks to a model.
 
-var MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'];
+   Gemini on the free tier, key held server-side. It returns sentences with the
+   exact line each one came from; nothing here is trusted until the gate in
+   engine.js has checked it against the document. If no key is configured the
+   app still works: the classifier, the facts, the checklist and the calendar
+   export are all deterministic and need no model. */
+
+var MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.5-flash'];
 var ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
 var LANGS = {
@@ -50,35 +53,54 @@ function parseJson(text) {
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
 /* Free-tier capacity comes and goes, so a busy model is retried on the next one
-   rather than shown to the reader as a failure. */
-async function callModel(apiKey, prompt) {
+   rather than shown to the reader as a failure. Every call runs against a
+   budget, so a reader never waits on a model that is not answering. */
+var BUDGET_MS = 40000;
+var HINGLISH_MS = 16000;
+
+async function callModel(apiKey, prompt, budgetMs) {
+  var deadline = Date.now() + (budgetMs || BUDGET_MS);
   var lastErr = null;
   for (var m = 0; m < MODELS.length; m += 1) {
     for (var attempt = 0; attempt < 2; attempt += 1) {
+      var left = deadline - Date.now();
+      if (left < 4000) { throw lastErr || new Error('model timeout'); }
       try {
-        return await callOnce(apiKey, MODELS[m], prompt);
+        return await callOnce(apiKey, MODELS[m], prompt, Math.min(left, 30000));
       } catch (e) {
         lastErr = e;
-        var busy = /http (429|500|503)/.test(String(e.message));
+        var busy = /http (429|500|503)|timeout|abort/i.test(String(e.message));
         if (!busy) { throw e; }
-        await sleep(600 + attempt * 900);
+        if (deadline - Date.now() < 5000) { throw lastErr; }
+        await sleep(400);
       }
     }
   }
   throw lastErr || new Error('model unavailable');
 }
 
-async function callOnce(apiKey, modelName, prompt) {
-  var r = await fetch(ENDPOINT + modelName + ':generateContent?key=' + encodeURIComponent(apiKey), {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
-    })
-  });
-  var body = await r.text();
-  if (!r.ok) { throw new Error('model http ' + r.status + ': ' + body.slice(0, 200)); }
+async function callOnce(apiKey, modelName, prompt, timeoutMs) {
+  var ctl = new AbortController();
+  var timer = setTimeout(function () { ctl.abort(); }, timeoutMs || 30000);
+  var body;
+  try {
+    var r = await fetch(ENDPOINT + modelName + ':generateContent?key=' + encodeURIComponent(apiKey), {
+      method: 'POST',
+      signal: ctl.signal,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+      })
+    });
+    body = await r.text();
+    if (!r.ok) { throw new Error('model http ' + r.status + ': ' + body.slice(0, 200)); }
+  } catch (e) {
+    if (ctl.signal.aborted) { throw new Error('model timeout after ' + Math.round((timeoutMs || 30000) / 1000) + 's'); }
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
   var d = JSON.parse(body);
   var parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
   return parts.map(function (p) { return p.text || ''; }).join('');
@@ -123,4 +145,7 @@ async function transcribe(apiKey, base64, mimeType) {
   throw lastErr || new Error('model unavailable');
 }
 
-module.exports = { promptFor: promptFor, callModel: callModel, transcribe: transcribe, parseJson: parseJson, LANGS: LANGS };
+
+
+
+export { MODELS, LANGS, promptFor, parseJson, callModel, callOnce, transcribe, BUDGET_MS, HINGLISH_MS };

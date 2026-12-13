@@ -1,0 +1,60 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//PlainTerms//Action checklist//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:plainterms-1@plainterms
+DTSTAMP:20261105T000000Z
+DTSTART;VALUE=DATE:20261219
+SUMMARY:Due: You must submit a written representation to the Authorised O
+ fficer...
+DESCRIPTION:You must submit a written representation to the Authorised Of
+ ficer at the branch on or before 19 December 2026 if you wish to dispute
+  the amount stated above.\n\nFrom the document\, L13: "You must submit a
+  written representation to the Authorised Officer at the branch on or be
+ fore 19 December 2026 if you wish to dispute the amount stated above."\n
+ Calculated: on or before 19 December 2026 as the document states
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:One week to: You must submit a written representation to the 
+ Authorised Officer...
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: You must submit a written representation to the Aut
+ horised Officer...
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:plainterms-2@plainterms
+DTSTAMP:20261105T000000Z
+DTSTART;VALUE=DATE:20270103
+SUMMARY:Due: You are hereby called upon to repay the entire outstanding a
+ mount w...
+DESCRIPTION:You are hereby called upon to repay the entire outstanding am
+ ount within 60 days from the date of this notice. If the amount is not p
+ aid within that period\, the Bank shall be entitled to take possession o
+ f the secured assets.\n\nFrom the document\, L12: "You are hereby called
+  upon to repay the entire outstanding amount within 60 days from the dat
+ e of this notice. If the amount is not paid within that period\, the Ban
+ k shall be entitled to take possession of the secured assets."\nCalculat
+ ed: 60 days after 4 November 2026 (the first date in the document)
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:One week to: You are hereby called upon to repay the entire o
+ utstanding amount w...
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: You are hereby called upon to repay the entire outs
+ tanding amount w...
+END:VALARM
+END:VEVENT
+END:VCALENDAR
